@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 12px;
+      color: #333;
+      background: #f5f5f5;
+      padding: 12px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1a1a1a;
+    }
+    
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    button {
+      background: #18a0fb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #1592e6;
+    }
+    
+    button:active {
+      background: #0d7cc7;
+    }
+    
+    button.secondary {
+      background: #e5e5e5;
+      color: #333;
+    }
+    
+    button.secondary:hover {
+      background: #d0d0d0;
+    }
+    
+    button.danger {
+      background: #ff3333;
+    }
+    
+    button.danger:hover {
+      background: #e62e2e;
+    }
+    
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #18a0fb;
+    }
+    
+    .template-list {
+      list-style: none;
+    }
+    
+    .template-item {
+      background: #f9f9f9;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .template-info {
+      flex: 1;
+    }
+    
+    .template-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .template-meta {
+      font-size: 11px;
+      color: #666;
+    }
+    
+    .template-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .section {
+      margin-bottom: 16px;
+    }
+    
+    .field-group {
+      margin-bottom: 12px;
+    }
+    
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 16px;
+    }
+    
+    .tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .tab.active {
+      color: #18a0fb;
+      border-bottom-color: #18a0fb;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .status {
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+    
+    .status.info {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    
+    .status.warning {
+      background: #fff3e0;
+      color: #f57c00;
+    }
+    
+    .status.error {
+      background: #ffebee;
+      color: #d32f2f;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    textarea {
+      min-height: 100px;
+      font-family: 'Courier New', monospace;
+      resize: vertical;
+    }
+    
+    .help-text {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 主界面 -->
+  <div id="main-view">
+    <div class="container">
+      <h2>模版管理</h2>
+      
+      <div id="selection-status" class="status info">
+        未选择任何节点
+      </div>
+      <button type="button" id="refresh-selection-btn" class="secondary" style="margin-bottom: 12px;">刷新选中</button>
+      
+      <div class="section">
+        <h3>创建新模版</h3>
+        <div class="field-group">
+          <input type="text" id="template-name" placeholder="输入模版名称">
+        </div>
+        <button id="create-template-btn">创建模版</button>
+        <p class="help-text">请先选择一个 Frame 或 Group，然后输入模版名称并点击创建</p>
+      </div>
+      
+      <div class="section">
+        <h3>模版列表</h3>
+        <ul id="template-list" class="template-list"></ul>
+      </div>
+    </div>
+    
+    <div class="container">
+      <h2>应用模版</h2>
+      
+      <div class="tabs">
+        <div class="tab active" data-tab="single">单个生成</div>
+        <div class="tab" data-tab="batch">批量生成</div>
+      </div>
+      
+      <!-- 单个生成 -->
+      <div id="tab-single" class="tab-content active">
+        <div class="field-group">
+          <label class="field-label">选择模版</label>
+          <select id="single-template-select" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 4px; margin-bottom: 12px;">
+            <option value="">-- 请选择模版 --</option>
+          </select>
+        </div>
+        
+        <div id="single-fields-container"></div>
+        <div id="single-instances-container"></div>
+        
+        <button id="apply-single-btn" style="width: 100%;">生成设计稿</button>
+      </div>
+      
+      <!-- 批量生成 -->
+      <div id="tab-batch" class="tab-content">
+        <div class="field-group">
+          <label class="field-label">选择模版</label>
+          <select id="batch-template-select" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 4px; margin-bottom: 12px;">
+            <option value="">-- 请选择模版 --</option>
+          </select>
+        </div>
+        
+        <div class="field-group">
+          <label class="field-label">批量数据 (JSON 格式)</label>
+          <textarea id="batch-data" placeholder='[{"text_1": "值1", "text_2": "值2"}, {"text_1": "值3", "text_2": "值4"}]'></textarea>
+          <p class="help-text">每行一个 JSON 对象，或使用数组格式。字段名对应模版中的字段名。</p>
+        </div>
+        
+        <button id="apply-batch-btn" style="width: 100%;">批量生成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let templates = [];
+    let currentTemplate = null;
+    
+    // 初始化
+    function init() {
+      loadTemplates();
+      setupEventListeners();
+      requestSelectionInfo();
+    }
+    
+    // 加载模版列表
+    function loadTemplates() {
+      parent.postMessage({ pluginMessage: { type: 'get-templates' } }, '*');
+    }
+    
+    // 请求选中信息
+    function requestSelectionInfo() {
+      parent.postMessage({ pluginMessage: { type: 'get-selection-info' } }, '*');
+    }
+    
+    // 设置事件监听
+    function setupEventListeners() {
+      // 刷新选中
+      document.getElementById('refresh-selection-btn').onclick = () => {
+        requestSelectionInfo();
+      };
+      
+      // 创建模版
+      document.getElementById('create-template-btn').onclick = () => {
+        const name = document.getElementById('template-name').value.trim();
+        if (!name) {
+          alert('请输入模版名称');
+          return;
+        }
+        parent.postMessage({ pluginMessage: { type: 'create-template', name } }, '*');
+      };
+      
+      // 标签切换
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.onclick = () => {
+          const tabName = tab.dataset.tab;
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`tab-${tabName}`).classList.add('active');
+        };
+      });
+      
+      // 单个生成
+      document.getElementById('apply-single-btn').onclick = applySingle;
+      
+      // 批量生成
+      document.getElementById('apply-batch-btn').onclick = applyBatch;
+      
+      // 模版选择变化
+      document.getElementById('single-template-select').onchange = () => {
+        const templateId = document.getElementById('single-template-select').value;
+        if (templateId) {
+          loadSingleTemplateFields(templateId);
+        }
+      };
+      
+      document.getElementById('batch-template-select').onchange = () => {
+        const templateId = document.getElementById('batch-template-select').value;
+        if (templateId) {
+          loadBatchTemplateInfo(templateId);
+        }
+      };
+    }
+    
+    // 渲染模版列表
+    function renderTemplateList() {
+      const list = document.getElementById('template-list');
+      list.innerHTML = '';
+      
+      if (templates.length === 0) {
+        list.innerHTML = '<li style="padding: 12px; color: #666; text-align: center;">暂无模版</li>';
+        return;
+      }
+      
+      templates.forEach(template => {
+        const item = document.createElement('li');
+        item.className = 'template-item';
+        
+        const textCount = template.textMappings.length;
+        const instanceCount = template.instanceMappings.length;
+        
+        item.innerHTML = `
+          <div class="template-info">
+            <div class="template-name">${template.name}</div>
+            <div class="template-meta">
+              ${textCount} 个文本字段, ${instanceCount} 个实例字段
+            </div>
+          </div>
+          <div class="template-actions">
+            <button class="secondary" onclick="deleteTemplate('${template.id}')">删除</button>
+          </div>
+        `;
+        
+        list.appendChild(item);
+      });
+      
+      // 更新选择框
+      updateTemplateSelects();
+    }
+    
+    // 更新模版选择框
+    function updateTemplateSelects() {
+      const singleSelect = document.getElementById('single-template-select');
+      const batchSelect = document.getElementById('batch-template-select');
+      
+      // 保留第一个选项
+      singleSelect.innerHTML = '<option value="">-- 请选择模版 --</option>';
+      batchSelect.innerHTML = '<option value="">-- 请选择模版 --</option>';
+      
+      templates.forEach(template => {
+        const option1 = document.createElement('option');
+        option1.value = template.id;
+        option1.textContent = template.name;
+        singleSelect.appendChild(option1);
+        
+        const option2 = document.createElement('option');
+        option2.value = template.id;
+        option2.textContent = template.name;
+        batchSelect.appendChild(option2);
+      });
+    }
+    
+    // 加载单个模版字段
+    function loadSingleTemplateFields(templateId) {
+      const template = templates.find(t => t.id === templateId);
+      if (!template) return;
+      
+      currentTemplate = template;
+      
+      const fieldsContainer = document.getElementById('single-fields-container');
+      const instancesContainer = document.getElementById('single-instances-container');
+      
+      fieldsContainer.innerHTML = '';
+      instancesContainer.innerHTML = '';
+      
+      // 文本字段
+      if (template.textMappings.length > 0) {
+        const title = document.createElement('h3');
+        title.textContent = '文本字段';
+        title.style.marginTop = '12px';
+        fieldsContainer.appendChild(title);
+        
+        template.textMappings.forEach(mapping => {
+          const group = document.createElement('div');
+          group.className = 'field-group';
+          group.innerHTML = `
+            <label class="field-label">${mapping.fieldName} (原值: ${mapping.originalText.substring(0, 20)}...)</label>
+            <input type="text" data-field="${mapping.fieldName}" placeholder="输入新值">
+          `;
+          fieldsContainer.appendChild(group);
+        });
+      }
+      
+      // 实例字段
+      if (template.instanceMappings.length > 0) {
+        const title = document.createElement('h3');
+        title.textContent = '实例替换';
+        title.style.marginTop = '12px';
+        instancesContainer.appendChild(title);
+        
+        template.instanceMappings.forEach(mapping => {
+          const group = document.createElement('div');
+          group.className = 'field-group';
+          group.innerHTML = `
+            <label class="field-label">${mapping.fieldName}</label>
+            <input type="text" data-instance="${mapping.fieldName}" placeholder="输入实例节点 ID">
+            <p class="help-text">请从 Figma 中复制要替换的实例节点 ID</p>
+          `;
+          instancesContainer.appendChild(group);
+        });
+      }
+    }
+    
+    // 加载批量模版信息
+    function loadBatchTemplateInfo(templateId) {
+      const template = templates.find(t => t.id === templateId);
+      if (!template) return;
+      
+      const textFields = template.textMappings.map(m => m.fieldName).join(', ');
+      const instanceFields = template.instanceMappings.map(m => m.fieldName).join(', ');
+      
+      const helpText = document.querySelector('#tab-batch .help-text');
+      if (helpText) {
+        helpText.textContent = `可用字段: ${textFields}${instanceFields ? ', ' + instanceFields : ''}`;
+      }
+    }
+    
+    // 应用单个模版
+    function applySingle() {
+      const templateId = document.getElementById('single-template-select').value;
+      if (!templateId) {
+        alert('请选择模版');
+        return;
+      }
+      
+      const fields = {};
+      const instances = {};
+      
+      // 收集文本字段
+      document.querySelectorAll('#single-fields-container input[data-field]').forEach(input => {
+        const fieldName = input.dataset.field;
+        const value = input.value.trim();
+        if (value) {
+          fields[fieldName] = value;
+        }
+      });
+      
+      // 收集实例字段
+      document.querySelectorAll('#single-instances-container input[data-instance]').forEach(input => {
+        const fieldName = input.dataset.instance;
+        const value = input.value.trim();
+        if (value) {
+          instances[fieldName] = value;
+        }
+      });
+      
+      parent.postMessage({
+        pluginMessage: {
+          type: 'apply-template-single',
+          templateId,
+          fields,
+          instances
+        }
+      }, '*');
+    }
+    
+    // 应用批量模版
+    function applyBatch() {
+      const templateId = document.getElementById('batch-template-select').value;
+      if (!templateId) {
+        alert('请选择模版');
+        return;
+      }
+      
+      const dataText = document.getElementById('batch-data').value.trim();
+      if (!dataText) {
+        alert('请输入批量数据');
+        return;
+      }
+      
+      let dataArray;
+      try {
+        // 尝试解析 JSON
+        const parsed = JSON.parse(dataText);
+        if (Array.isArray(parsed)) {
+          dataArray = parsed;
+        } else {
+          dataArray = [parsed];
+        }
+      } catch (e) {
+        // 尝试按行解析
+        const lines = dataText.split('\n').filter(line => line.trim());
+        dataArray = lines.map(line => {
+          try {
+            return JSON.parse(line.trim());
+          } catch {
+            return null;
+          }
+        }).filter(item => item !== null);
+      }
+      
+      if (dataArray.length === 0) {
+        alert('无法解析数据，请检查格式');
+        return;
+      }
+      
+      parent.postMessage({
+        pluginMessage: {
+          type: 'apply-template-batch',
+          templateId,
+          data: dataArray
+        }
+      }, '*');
+    }
+    
+    // 删除模版
+    function deleteTemplate(templateId) {
+      if (confirm('确定要删除这个模版吗？')) {
+        parent.postMessage({ pluginMessage: { type: 'delete-template', templateId } }, '*');
+      }
+    }
+    
+    // 更新选中状态
+    function updateSelectionStatus(info) {
+      const statusEl = document.getElementById('selection-status');
+      if (!statusEl) return;
+      
+      statusEl.classList.remove('error');
+      if (info.hasSelection) {
+        statusEl.classList.remove('warning');
+        statusEl.classList.add('info');
+        statusEl.textContent = '已选择: ' + (info.nodeName || '') + ' (' + (info.nodeType || '') + ')';
+        
+        if (info.nodeType !== 'FRAME' && info.nodeType !== 'GROUP') {
+          statusEl.classList.remove('info');
+          statusEl.classList.add('warning');
+          statusEl.textContent = '请选择一个 Frame 或 Group';
+        }
+      } else {
+        statusEl.classList.remove('info');
+        statusEl.classList.add('warning');
+        statusEl.textContent = '未选择任何节点';
+      }
+    }
+    
+    // 监听来自插件的消息
+    window.onmessage = (event) => {
+      const msg = event.data?.pluginMessage;
+      if (!msg) return;
+      
+      switch (msg.type) {
+        case 'templates-loaded':
+          templates = msg.templates;
+          renderTemplateList();
+          break;
+          
+        case 'template-created':
+          document.getElementById('template-name').value = '';
+          loadTemplates();
+          break;
+          
+        case 'template-deleted':
+          loadTemplates();
+          break;
+          
+        case 'selection-info':
+        case 'selection-changed':
+          updateSelectionStatus(msg.info);
+          break;
+      }
+    };
+    
+    // 用户点击插件面板时刷新选中（从画布切回时）
+    window.onfocus = function () {
+      requestSelectionInfo();
+    };
+    
+    // 初始化
+    init();
+  </script>
+</body>
+</html>
