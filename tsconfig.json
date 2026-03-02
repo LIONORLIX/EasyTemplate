@@ -2,10 +2,13 @@
   "compilerOptions": {
     "target": "es6",
     "lib": ["es6"],
+    "module": "ESNext",
+    "moduleResolution": "node",
     "strict": true,
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules/@figma"
     ]
-  }
+  },
+  "include": ["code.ts", "src/**/*.ts"]
 }

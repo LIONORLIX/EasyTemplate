@@ -4,14 +4,15 @@
   "description": "Your Figma Plugin",
   "main": "code.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc --noEmit && esbuild code.ts --bundle --outfile=code.js --format=iife --platform=browser",
     "lint": "eslint --ext .ts,.tsx --ignore-pattern node_modules .",
     "lint:fix": "eslint --ext .ts,.tsx --ignore-pattern node_modules --fix .",
-    "watch": "npm run build -- --watch"
+    "watch": "esbuild code.ts --bundle --outfile=code.js --format=iife --platform=browser --watch"
   },
   "author": "",
   "license": "",
   "devDependencies": {
+    "esbuild": "^0.24.0",
     "@figma/eslint-plugin-figma-plugins": "*",
     "@figma/plugin-typings": "*",
     "@typescript-eslint/eslint-plugin": "^6.12.0",

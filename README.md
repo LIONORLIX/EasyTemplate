@@ -2,6 +2,12 @@ Below are the steps to get your plugin running. You can also find instructions a
 
   https://www.figma.com/plugin-docs/plugin-quickstart-guide/
 
+This plugin uses TypeScript and is split into **创建模版** (template creation) and **生成模版** (template application) modules under `src/`. The entry is `code.ts`, which is bundled into a single `code.js` with esbuild.
+
+**Build:** Run `npm install` (Node 18+ recommended), then `npm run build`. If you copied this repo from another OS, run `npm install` again on your machine so esbuild installs the correct binary, then `npm run build`.
+
+---
+
 This plugin template uses Typescript and NPM, two standard tools in creating JavaScript applications.
 
 First, download Node.js which comes with NPM. This will allow you to install TypeScript and other
